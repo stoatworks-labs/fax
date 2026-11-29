@@ -57,6 +57,12 @@ public:
 	/// The harness DECLARES the clock's unit rather than leaving the voting
 	/// to infer one.
 	void SetClockScaleForTest( double scale );
+	/// Stand in for the steady wall clock the unit is voted against, in
+	/// seconds; negative goes back to the real one. The harness renders far
+	/// faster than real time, so a vote against the real clock would never
+	/// agree on a unit; with this `fxtest --clock` runs Resolume's
+	/// milliseconds through the vote and the switch as a host at 60 fps would.
+	void SetWallClockForTest( double seconds );
 	/// A bitmask of `codec::Perturb`. Always 0 in the plugin.
 	void SetPerturbForTest( int bits );
 	/// Bits to flip on every page, whatever the noise says.
@@ -72,6 +78,19 @@ public:
 	int ArrivedForTest() const { return shownLines; }
 	int PagesForTest() const { return pageIndex; }
 	double PageStartForTest() const { return pageStart; }
+	/// The clock's value on the last draw, in seconds.
+	double NowForTest() const { return lastNow; }
+	/// 0 while the host's unit is undecided, then 1 or 0.001.
+	double ClockScaleForTest() const { return clockScale; }
+
+	/// A draw whose host time moved by less than this is a repeat of the last.
+	static constexpr double kRepeatSeconds = 0.0005;
+	/// More repeats than this in a row is a host clock that has stopped.
+	static constexpr int kMaxRepeats = 8;
+	/// Longer than this between the two frames the unit is settled on is a
+	/// stall, and the clock steps by one nominal frame instead.
+	static constexpr double kMaxFrameSeconds = 0.5;
+	static constexpr double kNominalFrameSeconds = 1.0 / 60.0;
 
 	/// What the CPU half cost on the last page start, in milliseconds.
 	struct CpuCost
@@ -111,6 +130,8 @@ public:
 private:
 	/// The host's clock in seconds, whatever unit it arrived in.
 	double nowSeconds();
+	/// Is this draw a repeat of the last instant (preview, output, thumbnails)?
+	bool repeatDraw();
 
 	/// Scan, code, send and decode a new page. False if GL failed.
 	bool startPage( const FFGLTextureStruct& input, double now );
@@ -150,6 +171,17 @@ private:
 	int secondsVotes    = 0;
 	int millisVotes     = 0;
 	int clockFrames     = 0;
+	double wallOverride = -1.0;
+
+	//--- the repeat guard and the switch onto the host's clock ----------------
+	double lastDrawHostTime = -1.0;///< raw host time of the last draw that counted
+	int repeatRun           = 0;
+	double lastNow          = 0.0; ///< the clock on the last draw that counted
+	bool nowValid           = false;
+	/// Set on the frame the unit is settled: how far the clock moved ACROSS
+	/// the two clocks, beyond the host's own frame. The page in flight is
+	/// moved by it, so the switch costs it nothing.
+	double switchShift = 0.0;
 
 	int perturb = 0;
 	std::vector< fax::line::ForcedError > forced;

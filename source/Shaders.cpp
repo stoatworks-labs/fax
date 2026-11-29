@@ -50,12 +50,14 @@ const int Bayer[ 64 ] = int[ 64 ](
 	15, 47,  7, 39, 13, 45,  5, 37,
 	63, 31, 55, 23, 61, 29, 53, 21 );
 
-//Luma of source pixel ( x, y ), y down, over white paper by its alpha.
+//Luma of source pixel ( x, y ), y down, over white paper. An effect's input
+//is premultiplied, so the picture over paper is rgb + ( 1 - a ) as it stands.
 float lumaAt( int x, int y )
 {
 	vec4 t = texelFetch( InputTexture, ivec2( x, InputSize.y - 1 - y ), 0 );
 	vec3 w = ( Perturb & 128 ) != 0 ? vec3( 0.299, 0.587, 0.114 ) : vec3( 0.2126, 0.7152, 0.0722 );
-	return dot( t.rgb, w ) * t.a + ( 1.0 - t.a );
+	float a = ( Perturb & 512 ) != 0 ? t.a : 1.0;
+	return dot( t.rgb, w ) * a + ( 1.0 - t.a );
 }
 
 int pelBit( int pel, int line )

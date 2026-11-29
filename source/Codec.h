@@ -79,6 +79,8 @@ enum Perturb : int
 	kPerturbTableSwap    = 1 << 6,///< tables: white 5 and white 8 exchanged (a transcription slip)
 	kPerturbScanBt601    = 1 << 7,///< scan shader: BT.601 luma weights, not BT.709
 	kPerturbPrintNearest = 1 << 8,///< print shader: the nearest pel, not the pel coverage
+	kPerturbScanStraight = 1 << 9,///< scan shader: the premultiplied input read as straight alpha
+	kPerturbClockPerDraw = 1 << 10,///< plugin: every draw counts, and the unit's switch is a jump across the two clocks
 };
 
 /// A page: `lines` lines of `kLineBytes` bytes.

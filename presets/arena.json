@@ -1,0 +1,109 @@
+{
+  "SW Fax": {
+    "kind": "effect",
+    "uid": "FX01",
+    "keep": [
+      "Fit",
+      "Mix",
+      "Opacity"
+    ],
+    "presets": [
+      {
+        "name": "Clean Office Fax",
+        "params": {
+          "Resolution": "Standard",
+          "Threshold": 0.5,
+          "Halftone": true,
+          "Coding": "MR",
+          "Line Noise": 0,
+          "Bursts": 0,
+          "Baud": "14400",
+          "Mode": "Live",
+          "Concealment": "Repeat Line",
+          "Paper": "Plain",
+          "Header": true
+        }
+      },
+      {
+        "name": "Thermal Streaks",
+        "params": {
+          "Resolution": "Standard",
+          "Threshold": 0.5,
+          "Halftone": true,
+          "Coding": "MH",
+          "Line Noise": 0.6,
+          "Bursts": 0,
+          "Baud": "14400",
+          "Mode": "Live",
+          "Concealment": "Off",
+          "Paper": "Thermal",
+          "Header": true
+        }
+      },
+      {
+        "name": "Bad Line Repeated",
+        "params": {
+          "Resolution": "Standard",
+          "Threshold": 0.5,
+          "Halftone": true,
+          "Coding": "MR",
+          "Line Noise": 0.7,
+          "Bursts": 0.5,
+          "Baud": "14400",
+          "Mode": "Live",
+          "Concealment": "Repeat Line",
+          "Paper": "Thermal",
+          "Header": true
+        }
+      },
+      {
+        "name": "Crackling Line",
+        "params": {
+          "Resolution": "Standard",
+          "Threshold": 0.5,
+          "Halftone": true,
+          "Coding": "MR",
+          "Line Noise": 0.55,
+          "Bursts": 1.0,
+          "Baud": "14400",
+          "Mode": "Live",
+          "Concealment": "Off",
+          "Paper": "Thermal",
+          "Header": true
+        }
+      },
+      {
+        "name": "Page Arriving",
+        "params": {
+          "Resolution": "Standard",
+          "Threshold": 0.45,
+          "Halftone": false,
+          "Coding": "MR",
+          "Line Noise": 0.4,
+          "Bursts": 0,
+          "Baud": "9600",
+          "Mode": "Page",
+          "Concealment": "Repeat Line",
+          "Paper": "Thermal",
+          "Header": true
+        }
+      },
+      {
+        "name": "Bold Fine Print",
+        "params": {
+          "Resolution": "Fine",
+          "Threshold": 0.35,
+          "Halftone": false,
+          "Coding": "MH",
+          "Line Noise": 0.5,
+          "Bursts": 0.2,
+          "Baud": "14400",
+          "Mode": "Live",
+          "Concealment": "Off",
+          "Paper": "Thermal",
+          "Header": true
+        }
+      }
+    ]
+  }
+}

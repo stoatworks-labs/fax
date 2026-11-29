@@ -1,0 +1,161 @@
+{
+  "SW Fax": {
+    "uid": "FX01",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "drywet": true
+      },
+      {
+        "name": "Fit",
+        "type": "choice",
+        "options": [
+          "Frame",
+          "A4 Crop",
+          "A4 Letterbox"
+        ],
+        "default": "Frame",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Resolution",
+        "type": "choice",
+        "options": [
+          "Standard",
+          "Fine",
+          "Superfine"
+        ],
+        "default": "Standard",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Threshold",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Halftone",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Coding",
+        "type": "choice",
+        "options": [
+          "MH",
+          "MR"
+        ],
+        "default": "MR",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Line Noise",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.4000000059604645
+      },
+      {
+        "name": "Bursts",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Baud",
+        "type": "choice",
+        "options": [
+          "2400",
+          "4800",
+          "9600",
+          "14400"
+        ],
+        "default": "14400",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 3.0
+      },
+      {
+        "name": "Mode",
+        "type": "choice",
+        "options": [
+          "Page",
+          "Live"
+        ],
+        "default": "Live",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Concealment",
+        "type": "choice",
+        "options": [
+          "Off",
+          "Repeat Line"
+        ],
+        "default": "Repeat Line",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Paper",
+        "type": "choice",
+        "options": [
+          "Thermal",
+          "Plain"
+        ],
+        "default": "Thermal",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Header",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Mix",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      }
+    ]
+  }
+}

@@ -1,7 +1,10 @@
 #include "Fax.h"
 
+#include "ArenaPresets.h"
+
 #include "Controls.h"
 #include "Diag.h"
+#include "GLState.h"
 #include "Header.h"
 #include "Shaders.h"
 
@@ -59,6 +62,18 @@ constexpr int kGroups = codec::kWidth / 32;///< 54 texels a scan line
 } // namespace
 
 //---------------------------------------------------------------------------
+namespace
+{
+// The preset installer logs once, from the first constructor in Resolume, which
+// can come before InitGL has opened the log: open it here (idempotent, and
+// mkdir(2) rather than a shell) rather than lose the line.
+void presetLog( const std::string& message )
+{
+	fax::diag::init();
+	fax::diag::info( message );
+}
+} // namespace
+
 Fax::Fax()
 {
 	SetMinInputs( 1 );
@@ -139,12 +154,24 @@ Fax::Fax()
 
 	FFGLLog::LogToHost( "Created Fax effect" );
 
-	diag::init();
+	//No diag::init() here: InitGL opens the log. A constructor must take
+	//microseconds (Arena 7.29 deinitialises one instance on another thread
+	//while it constructs the next), and the first one in a process used to
+	//fork a shell to make the log folder. `fxtest --construct`.
+
+	// Resolume's own preset menu: write the bundled presets into its preset
+	// folder before Arena reads it. Once per process; nothing outside Resolume.
+	stoatworks::arena_presets::installBundled( &presetLog );
 }
 
 //---------------------------------------------------------------------------
 FFResult Fax::InitGL( const FFGLViewportStruct* vp )
 {
+	diag::init();//once per process; makes the log folder, with mkdir(2)
+
+	//Compiling, the quad's scopes and the texture all leave state behind.
+	const HostGLState hostState;
+
 	diag::info( std::string( "GL vendor=" ) + glStringOrUnknown( GL_VENDOR ) + " renderer=" + glStringOrUnknown( GL_RENDERER )
 	            + " version=" + glStringOrUnknown( GL_VERSION ) );
 
@@ -197,12 +224,13 @@ FFResult Fax::SetTime( double time )
 	return CFFGLPlugin::SetTime( time );
 }
 
-//The unit voting is readout's, unchanged: the ratio of the host's clock
-//delta to a steady clock's names the unit outright, and nothing plausible
-//sits between 1 and 1000.
+//The unit voting is readout's: the ratio of the host's clock delta to a
+//steady clock's names the unit outright, and nothing plausible sits between
+//1 and 1000. Called once per draw that counts (see repeatDraw): a repeat
+//would move the vote's baseline to a wall reading inside the same instant.
 double Fax::nowSeconds()
 {
-	const double wallNow = wallSeconds();
+	const double wallNow = wallOverride >= 0.0 ? wallOverride : wallSeconds();
 	if( wallStart < 0.0 )
 		wallStart = wallNow;
 
@@ -211,6 +239,8 @@ double Fax::nowSeconds()
 
 	const double raw = hostTime;
 
+	bool settledNow = false;
+	double hostStep = 0.0;
 	if( clockScale == 0.0 && lastRawTime >= 0.0 && lastWallTime >= 0.0 )
 	{
 		const double hostDelta = raw - lastRawTime;
@@ -226,7 +256,11 @@ double Fax::nowSeconds()
 				++millisVotes;
 
 			if( secondsVotes >= kClockVotes || millisVotes >= kClockVotes )
+			{
 				clockScale = millisVotes > secondsVotes ? 0.001 : 1.0;
+				settledNow = true;
+				hostStep   = hostDelta * clockScale;
+			}
 		}
 	}
 	lastRawTime  = raw;
@@ -235,7 +269,49 @@ double Fax::nowSeconds()
 	//Until the unit is settled, run on the real clock rather than assume one:
 	//wrong in origin but right in rate, where assuming seconds would be a
 	//thousand times fast on Resolume.
-	return clockScale != 0.0 ? raw * clockScale : wallNow - wallStart;
+	if( clockScale == 0.0 )
+		return wallNow - wallStart;
+
+	const double now = raw * clockScale;
+	//The frame the unit is settled on moves from the wall clock to the
+	//host's, and the difference between the two is the host's origin --
+	//anything (an hour, for Resolume once a show is running). It used to be
+	//taken as elapsed time: a page in flight ended at once, or (the host's
+	//clock behind the wall) read as a scrub, and a new page started a few
+	//frames after the effect was loaded. The step is the host's own frame,
+	//which the vote has just measured; the rest is handed to the page.
+	if( settledNow && nowValid && ( perturb & codec::kPerturbClockPerDraw ) == 0 )
+	{
+		const double step = hostStep <= kMaxFrameSeconds ? hostStep : kNominalFrameSeconds;
+		switchShift       = now - ( lastNow + step );
+	}
+	return now;
+}
+
+//Resolume draws each instant more than once -- its preview, its output, its
+//thumbnails -- with SetTime repeating the same time. In Live mode every draw
+//used to code a new page: a new scan and read-back, a new set of bit errors
+//(the noise is seeded by the page number) and a new page number in the
+//header, so the preview and the output showed different errors, the
+//header's page count ran two or three times fast, and the whole CPU half --
+//about 9 ms a frame at the defaults -- ran two or three times an instant.
+//Before the unit is settled the clock runs on the wall, which moves between
+//the draws of one instant, and Page mode's preview and output disagreed
+//about how much of the page had arrived. A draw whose host time moved by
+//less than kRepeatSeconds is a repeat and moves nothing -- not the page, not
+//the clock, not the vote's baseline -- for up to kMaxRepeats in a row; more
+//is a host clock that has stopped, and the draws count again. In raw units
+//until the unit is known: a repeat is exactly 0 in either.
+bool Fax::repeatDraw()
+{
+	if( !hostTimeSeen || hostTime < 0.0 || lastDrawHostTime < 0.0 || !nowValid
+	    || ( perturb & codec::kPerturbClockPerDraw ) != 0 )
+		return false;
+	const double step = ( hostTime - lastDrawHostTime ) * ( clockScale != 0.0 ? clockScale : 1.0 );
+	if( step >= 0.0 && step < kRepeatSeconds )
+		return ++repeatRun <= kMaxRepeats;
+	repeatRun = 0;
+	return false;
 }
 
 //---------------------------------------------------------------------------
@@ -388,31 +464,48 @@ FFResult Fax::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	const int width  = static_cast< int >( input.Width );
 	const int height = static_cast< int >( input.Height );
 
-	//The host's viewport, read before anything of ours changes it.
-	//ScopedFBOBinding restores the framebuffer binding and only that.
-	GLint hostViewport[ 4 ] = { 0, 0, 0, 0 };
-	glGetIntegerv( GL_VIEWPORT, hostViewport );
+	//Everything of the host's comes back as it was on every way out, and the
+	//passes draw with blending, depth, scissor and culling off. Its viewport
+	//(read before anything of ours changes it) is the print's.
+	const HostGLState hostState;
+	const GLint* const hostViewport = hostState.viewport;
 
 	//---------------------------------------------------------------------
-	// The clock. One thing reads it: how far into the page the line is.
-	// Reduced in double here; nothing absolute crosses into GLSL.
+	// The clock. Two things read it: how far into the page the line is, and
+	// the header's time. Reduced in double here; nothing absolute crosses
+	// into GLSL. A repeat draw of the instant moves nothing (repeatDraw).
 	//---------------------------------------------------------------------
-	const double now = nowSeconds();
-	if( ++clockFrames == 60 )
-		diag::info( "host clock at frame 60: raw=" + std::to_string( hostTime ) + " scale=" + std::to_string( clockScale )
-		            + " seconds=" + std::to_string( now ) );
+	const bool repeat = repeatDraw();
+	const double now  = repeat ? lastNow : nowSeconds();
+	if( !repeat )
+	{
+		lastNow          = now;
+		nowValid         = true;
+		lastDrawHostTime = hostTimeSeen ? hostTime : -1.0;
+		if( ++clockFrames == 60 )
+			diag::info( "host clock at frame 60: raw=" + std::to_string( hostTime ) + " scale=" + std::to_string( clockScale )
+			            + " seconds=" + std::to_string( now ) );
+	}
+	if( switchShift != 0.0 )
+	{
+		if( pageActive )
+			pageStart += switchShift;
+		switchShift = 0.0;
+	}
 
 	const int mode       = controls::OptionIndex( params[ PT_MODE ], controls::kModeCount );
 	const int fit        = controls::OptionIndex( params[ PT_FIT ], layout::kFitCount );
 	const int resolution = controls::OptionIndex( params[ PT_RESOLUTION ], layout::kResolutionCount );
 
 	//---------------------------------------------------------------------
-	// A new page: every frame in Live; in Page when the last one has ended,
-	// when the page would change shape, when the mode changes, or when the
-	// clock has gone backwards past the page's start (a scrub).
+	// A new page: every instant in Live; in Page when the last one has
+	// ended, or when the clock has gone backwards past the page's start (a
+	// scrub); and on any draw, a repeat included, when the page would change
+	// shape or the mode changes. A repeat draw prints the page it has.
 	//---------------------------------------------------------------------
-	const bool newPage = !pageActive || mode == controls::kModeLive || mode != pageMode || fit != pageFit
-	                     || resolution != pageResolution || now < pageStart || now - pageStart >= timing.duration;
+	const bool reshaped = !pageActive || mode != pageMode || fit != pageFit || resolution != pageResolution;
+	const bool newPage  = reshaped
+	                     || ( !repeat && ( mode == controls::kModeLive || now < pageStart || now - pageStart >= timing.duration ) );
 	pageMode = mode;
 	if( newPage && !startPage( input, now ) )
 		return FF_FAIL;
@@ -529,6 +622,11 @@ FFResult Fax::SetTextParameter( unsigned int index, const char* value )
 void Fax::SetClockScaleForTest( double scale )
 {
 	clockScale = scale;
+}
+
+void Fax::SetWallClockForTest( double seconds )
+{
+	wallOverride = seconds;
 }
 
 void Fax::SetPerturbForTest( int bits )

@@ -30,6 +30,15 @@
 #                   --conceal    Repeat Line shows the line above
 #                   --timing     a line takes its bits / baud, floored at 10 ms
 #                   --resize     a resize mid-page changes nothing on the page
+#                   --instant    three draws of an instant (Resolume's preview,
+#                                output, thumbnails) are one: one page coded,
+#                                the same errors, the same picture
+#                   --clock      a host in milliseconds, as Resolume: the unit
+#                                is voted right, the page in flight survives
+#                                the switch from the wall clock, and the header
+#                                reads the host's time
+#                   --glstate    the host's GL state comes back as it was, and
+#                                none of it reaches the passes
 #                   --negative   every one of those FAILS on a perturbed model
 #   software      the same checks at 320x180 on Apple's SOFTWARE renderer,
 #                 which is what GitHub's macOS runners have and which is not
@@ -43,6 +52,14 @@
 #                 and its JavaScript port of the CPU half agrees with the
 #                 plugin's C++ source on a set of test pages
 #                 (demo/tools/check_port.sh; skipped without node).
+#   construct     a constructor takes microseconds and touches no file: the
+#                 log folder is InitGL's, made with mkdir(2) -- once with a
+#                 quote in the folder's name (a shell-quoted mkdir fails on it)
+#                 and once without (the old constructor made it).
+#   repeat        Resolume draws each instant two or more times (preview,
+#                 output, thumbnails): 40 frames at the defaults drawn three
+#                 times each must be byte-identical to drawn once, and the
+#                 clock check must hold with every frame drawn three times.
 #   pipe          the fleet's --pipe contract: whole frames only, a cue naming
 #                 no parameter refused, a failed render is exit 1, a closed
 #                 stdout is exit 1 (SIGPIPE ignored, never 141), and options
@@ -147,7 +164,7 @@ for check in tables names; do
 	fi
 done
 
-CHECKS="roundtrip scan print streak wedge conceal timing resize negative"
+CHECKS="roundtrip scan print streak wedge conceal timing resize instant clock glstate negative"
 for size in 320x180 1280x720; do
 	step "checks at $size"
 	for check in $CHECKS; do
@@ -230,6 +247,61 @@ else
 fi
 
 #---------------------------------------------------------------------------
+# The constructor: each run is a process of its own, because the log is
+# opened once per process. fxtest makes a fresh folder with a quote in its
+# name unless FAX_LOG_DIR names one; the second run names a plain one.
+#---------------------------------------------------------------------------
+step "construct"
+plain="$( mktemp -d )"
+for label in "a quote in the log folder's name" "a plain log folder"; do
+	if [ "$label" = "a plain log folder" ]; then
+		out=$( FAX_LOG_DIR="$plain/logs" "$FXTEST" --construct --size 320x180 2>&1 )
+	else
+		out=$( env -u FAX_LOG_DIR "$FXTEST" --construct --size 320x180 2>&1 )
+	fi
+	if [ $? -eq 0 ]; then
+		pass "$label: $( printf '%s\n' "$out" | grep '^construct: [0-9]' )"
+	else
+		fail "fxtest --construct, $label"
+		printf '%s\n' "$out" | sed 's/^/      /'
+	fi
+done
+rm -rf "$plain"
+
+#---------------------------------------------------------------------------
+# Each instant drawn three times, as Resolume draws its preview, its output and
+# its thumbnails, must be the picture drawn once: nothing may step per call.
+# The defaults: Live (a new page every instant), a noisy line whose errors are
+# seeded by the page number, the header with that number, over 40 frames of
+# the moving card. The control: frame 39 against frame 40 must differ, or the
+# comparison could see nothing. Then the clock check with every frame drawn
+# three times: the unit vote and the switch must not count draws.
+#---------------------------------------------------------------------------
+step "repeat"
+dir="$( mktemp -d )"
+args=( --size 320x180 )
+if "$FXTEST" "${args[@]}" --frames 40 --repeat 1 --out "$dir/once.png" >/dev/null 2>&1 \
+   && "$FXTEST" "${args[@]}" --frames 40 --repeat 3 --out "$dir/thrice.png" >/dev/null 2>&1 \
+   && "$FXTEST" "${args[@]}" --frames 39 --repeat 1 --out "$dir/before.png" >/dev/null 2>&1; then
+	if cmp -s "$dir/once.png" "$dir/before.png"; then
+		fail "frames 39 and 40 render the same -- the repeat comparison cannot see a difference"
+	elif cmp -s "$dir/once.png" "$dir/thrice.png"; then
+		pass "40 frames drawn three times each are byte-identical to drawn once (and frame 39 differs from 40)"
+	else
+		fail "drawing each frame three times changes the picture -- something steps per call, not per host time"
+	fi
+else
+	fail "fxtest --repeat did not render"
+fi
+rm -rf "$dir"
+if out=$("$FXTEST" --clock --repeat 3 --size 320x180 2>&1); then
+	pass "fxtest --clock --repeat 3: $( printf '%s\n' "$out" | grep -v '^$' | tail -1 )"
+else
+	fail "fxtest --clock --repeat 3: the unit vote or the switch counts draws"
+	printf '%s\n' "$out" | sed 's/^/      /'
+fi
+
+#---------------------------------------------------------------------------
 # --pipe, in the fleet's frame format.
 #---------------------------------------------------------------------------
 step "pipe"
@@ -306,7 +378,7 @@ for size in 320x180 480x270; do
 done
 
 step "bench (for the record)"
-"$FXTEST" --bench --frames 60 2>&1 | sed -n '4,16p' | sed 's/^/   /'
+"$FXTEST" --bench --frames 60 2>&1 | sed -n '4,19p' | sed 's/^/   /'
 
 BUNDLE="$BUILD/Fax.bundle"
 BIN="$BUNDLE/Contents/MacOS/Fax"
@@ -369,6 +441,22 @@ if [ "$(uname)" = "Darwin" ] && [ -d "$BUNDLE" ]; then
 	else
 		printf '   skipped: oxbow not built at %s\n' "$OXBOW"
 	fi
+fi
+
+# ---------------------------------------------------------------------------
+# Arena presets: the XML compiled into the plugin (presets/arena/**.xml) must be
+# what presets/arena.json says, built by the fleet kit in
+# stoatworks-backend/resolume-presets. The kit lives outside this repo, so a
+# machine without the backend checkout skips the check.
+# ---------------------------------------------------------------------------
+step "Arena presets"
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ ! -f "$KIT" ]]; then
+	printf '   skipped: no kit at %s -- presets/arena/**.xml is UNCHECKED\n' "$KIT"
+elif python3 "$KIT" build . --check >/dev/null 2>&1; then
+	pass "presets/arena/**.xml agrees with presets/arena.json"
+else
+	fail "presets/arena/**.xml is stale: run $KIT build ."
 fi
 
 printf '\n'

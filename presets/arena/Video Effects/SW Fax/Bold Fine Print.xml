@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Bold Fine Print" uniqueId="FX01" className="SW Fax">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Fax" type="DryWetEffect" uniqueTypeId="FX01" uniqueId="3227311694606" baseType="DryWetEffect">
+    <Params name="Params">
+    </Params>
+    <RenderPass name="SW Fax" type="FFGLEffect" uniqueTypeId="FX01" uniqueId="7659584009573" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamChoice name="Resolution" T="FLOAT" default="0" value="1" storeChoices="0"/>
+        <ParamRange name="Threshold" T="DOUBLE" default="0.5" value="0.35">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <Param name="Halftone" T="BOOL" default="1" value="0"/>
+        <ParamChoice name="Coding" T="FLOAT" default="1" value="0" storeChoices="0"/>
+        <ParamRange name="Line Noise" T="DOUBLE" default="0.4000000059604645" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Bursts" T="DOUBLE" default="0" value="0.2">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Baud" T="FLOAT" default="3" value="3" storeChoices="0"/>
+        <ParamChoice name="Mode" T="FLOAT" default="1" value="1" storeChoices="0"/>
+        <ParamChoice name="Concealment" T="FLOAT" default="1" value="0" storeChoices="0"/>
+        <ParamChoice name="Paper" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <Param name="Header" T="BOOL" default="1" value="1"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="FX01"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>
