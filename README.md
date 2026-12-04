@@ -11,7 +11,7 @@
 > there as stills on a test picture, never watched moving. The other host it has met on macOS
 > is [oxbow](https://github.com/stoatworks-labs/oxbow), which is a proper FFGL host but isn't
 > Resolume. On Windows v0.1.0 loads and renders in Arena 7.27.1, on software rendering; v0.1.1
-> on Windows: WINDOWS_PENDING. The full list is under [Status](#status).
+> on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none. The full list is under [Status](#status).
 
 Your clip sent as a Group 3 fax down a noisy telephone line, as an FFGL effect for
 [Resolume](https://resolume.com) Arena and Avenue. It's a proper T.4 coder, a line that flips
@@ -265,7 +265,7 @@ was compiled, rendered and measured offline against the real plugin class in a h
 CGL context, plus a load in `oxbow`. Nobody has watched it moving in Arena's own window,
 so the repeat fix, the clock switch and the soft key edges are proven by the harness
 against what Arena does, not seen in Arena.
-v0.1.1 on Windows: WINDOWS_PENDING. Before that, a build of v0.1.0 loaded, registered and
+v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none. Before that, a build of v0.1.0 loaded, registered and
 rendered in Resolume Arena 7.27.1
 on software rendering (win-lab, Mesa llvmpipe, no GPU, 2026-09-25), with all 19 host
 controls matching the declaration and Arena's log clean: 9 of the fleet Arena gate's 9

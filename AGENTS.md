@@ -26,7 +26,7 @@ fixes under "Resolume's habits, found for v0.1.1" in the traps: one page an inst
 many times Resolume draws it, a clock switch that keeps the page in flight, the host's GL
 state given back, premultiplied input read as premultiplied, and no shell in the
 constructor. On macOS Resolume has only driven it through its REST API (the presets);
-v0.1.1 on Windows: WINDOWS_PENDING.
+v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none.
 
 ---
 
@@ -554,7 +554,7 @@ under the new harness, from the code commit's message.
   320 x 180; its `--negative` takes in the three new perturbations, but it never runs
   `--instant`, `--clock`, `--glstate`, `--construct`, the repeat step or the Arena presets
   step. Only `tools/verify.sh` does.
-- v0.1.1 on Windows: WINDOWS_PENDING.
+- v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none.
 - **Windows, v0.1.0: Arena 7.27.1 on win-lab (Mesa llvmpipe, no GPU), 2026-09-25.** The DLL CI built
   from d0a3923 loads, registers as `SW Fax` / `FX01` / effect, all 19 host controls match
   the declaration, it renders and the log is clean: the fleet gate's 9 of 9, one run.

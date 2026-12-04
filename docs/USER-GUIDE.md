@@ -30,7 +30,7 @@ than captured from Resolume.*
 > are shown to change the picture. On macOS, Resolume has **only driven v0.1.1 through Arena's
 > REST API**: it loads in Arena 7.29, and its six presets are listed, each recalls exactly, and
 > each was drawn there as a still on a test picture, never watched moving. The fleet's own test
-> host, `oxbow`, has run it too. v0.1.1 on Windows: WINDOWS_PENDING.
+> host, `oxbow`, has run it too. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none.
 > On Windows, a build of v0.1.0 loads, registers and renders in Resolume Arena 7.27.1, with every
 > control matching what the plugin declares (the fleet's Arena gate, 9 of 9 checks). That was on
 > software rendering (win-lab, Mesa llvmpipe, no GPU), so it says nothing about a GPU or about
@@ -385,7 +385,7 @@ afterwards.
   its six presets are listed, recalled exactly and drawn as stills on a test picture; nobody has
   watched it moving in Arena's window. The v0.1.1 fixes are proven by the harness, not in
   Resolume. How the CPU half behaves inside a busy composition, and what the host's clock does
-  over hours, are untested. v0.1.1 on Windows: WINDOWS_PENDING.
+  over hours, are untested. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none.
 - **The CPU half runs on the render thread.** At the defaults it's 9–10 ms a frame; superfine
   halftone in Live mode isn't real-time.
 - **No Error Correction Mode.** Real Group 3 machines since the 1990s retransmit bad frames (T.30

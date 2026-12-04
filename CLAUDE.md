@@ -5,7 +5,7 @@ for Resolume Arena/Avenue. C++/GLSL, CMake MODULE → universal `.bundle` (macOS
 Windows `.dll`. MIT. v0.1.0 released 2026-09-25 (github.com/stoatworks-labs/fax); v0.1.1 next
 (Arena presets, one page an instant, the clock switch, GL state, premultiplied scan, no shell at
 load). On macOS v0.1.1 has only been driven in Arena 7.29 through REST; v0.1.0 passed Arena on
-win-lab 9/9 (software rendering); v0.1.1 on Windows: WINDOWS_PENDING.
+win-lab 9/9 (software rendering); v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none.
 
 Read `AGENTS.md` before changing the tables, the coder, the decoder, the line or the page
 timing.
@@ -173,7 +173,7 @@ timing.
   Arena. Everything numeric is measured offline, plus an `oxbow` load. On Windows,
   v0.1.0 in Arena 7.27.1 on llvmpipe: gate 9/9, six controls inconclusive (Live mode's
   per-frame noise), `plugin-bench/arena/expect/fax.json`. v0.1.1 on Windows:
-  WINDOWS_PENDING.
+  Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded it with every control as declared and listed and recalled all 6 presets exactly; the gate passed 9 checks and failed none.
 - No OpenFX port, no Preset control (the six presets are Arena-only). The user guide is
   `docs/USER-GUIDE.md` (the site page and both PDFs are generated from it by the
   website's `build_guides.py fax`).
