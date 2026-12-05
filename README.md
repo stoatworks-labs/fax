@@ -37,15 +37,15 @@ bundled demo media.*
 
 ## Download
 
-**[v0.1.0](https://github.com/stoatworks-labs/fax/releases/tag/v0.1.0)** — prebuilt for macOS and Windows. Pick your platform:
+**[v0.1.1](https://github.com/stoatworks-labs/fax/releases/tag/v0.1.1)** — prebuilt for macOS and Windows. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`fax-0.1.0-macos-universal.dmg`](https://github.com/stoatworks-labs/fax/releases/download/v0.1.0/fax-0.1.0-macos-universal.dmg) | 266 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`fax-macos-universal.zip`](https://github.com/stoatworks-labs/fax/releases/latest/download/fax-macos-universal.zip) | 223 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`fax-0.1.1-macos-universal.dmg`](https://github.com/stoatworks-labs/fax/releases/download/v0.1.1/fax-0.1.1-macos-universal.dmg) | 299 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`fax-macos-universal.zip`](https://github.com/stoatworks-labs/fax/releases/latest/download/fax-macos-universal.zip) | 249 KB |
 
 </details>
 
@@ -54,8 +54,8 @@ bundled demo media.*
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`fax-0.1.0-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/fax/releases/download/v0.1.0/fax-0.1.0-windows-x86_64-setup.exe) | 232 KB |
-| x64 · .zip archive | [`fax-windows-x86_64.zip`](https://github.com/stoatworks-labs/fax/releases/latest/download/fax-windows-x86_64.zip) | 126 KB |
+| x64 · .exe installer | [`fax-0.1.1-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/fax/releases/download/v0.1.1/fax-0.1.1-windows-x86_64-setup.exe) | 278 KB |
+| x64 · .zip archive | [`fax-windows-x86_64.zip`](https://github.com/stoatworks-labs/fax/releases/latest/download/fax-windows-x86_64.zip) | 152 KB |
 
 </details>
 
